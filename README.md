@@ -96,11 +96,11 @@ CI runs lint and tests, builds the image (which downloads and builds the data), 
 src/topbites/
   data.py        download, food-place filter, PII removal, tables
   dishes.py      dish vocabulary and mention counting
-  ranking.py     runs sql/top_rated.sql; vectorised Bayesian scores
+  ranking.py     runs src/topbites/sql/top_rated.sql; vectorised Bayesian scores
   recommend.py   popularity, top-rated, item-kNN, EASE + leave-last-out evaluation
   service.py     one object behind the API and the app
   api.py         FastAPI
-sql/top_rated.sql
+src/topbites/sql/top_rated.sql
 app/streamlit_app.py
 reports/         offline evaluation results
 tests/           synthetic two-cluster data: ranking, SQL vs Python parity, no-leakage split, API

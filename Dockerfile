@@ -4,7 +4,6 @@ ENV PIP_NO_CACHE_DIR=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY src ./src
-COPY sql ./sql
 RUN pip install . && python -m topbites.data && rm -rf data/raw
 
 # Stage 2 serves the API (default) or the Streamlit app:
@@ -17,7 +16,6 @@ LABEL org.opencontainers.image.source="https://github.com/swamilalit/TopBitesDis
 WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY src ./src
-COPY sql ./sql
 COPY app ./app
 RUN pip install ".[serve,app]"
 COPY --from=data /app/data ./data

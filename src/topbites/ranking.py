@@ -1,6 +1,7 @@
 """Non-personalised ranking for someone with no history: Bayesian top-rated, with filters.
 
-The SQL in sql/top_rated.sql is the source of truth; `top_rated` runs it on an in-memory
+The SQL in sql/top_rated.sql (inside the package) is the source of truth; `top_rated` runs it
+on an in-memory
 SQLite copy of the tables, which is also how it would run against PostgreSQL in production.
 `bayes_scores` is the vectorised version the recommender evaluation uses.
 """
@@ -8,12 +9,12 @@ SQLite copy of the tables, which is also how it would run against PostgreSQL in 
 from __future__ import annotations
 
 import sqlite3
-from pathlib import Path
+from importlib import resources
 
 import numpy as np
 import pandas as pd
 
-SQL = (Path(__file__).resolve().parents[2] / "sql" / "top_rated.sql").read_text()
+SQL = resources.files("topbites").joinpath("sql/top_rated.sql").read_text("utf-8")
 PRIOR_WEIGHT = 20  # roughly the median number of reviews per place in a 10-core city slice
 
 

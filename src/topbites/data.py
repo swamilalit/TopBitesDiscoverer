@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import os
 import re
 import urllib.request
 from collections import Counter
@@ -27,7 +28,8 @@ import pandas as pd
 from .dishes import count_dishes
 
 BASE = "https://mcauleylab.ucsd.edu/public_datasets/gdrive/googlelocal"
-ROOT = Path(__file__).resolve().parents[2]
+# Working directory (repo root in development, /app in Docker); override with TOPBITES_HOME.
+ROOT = Path(os.environ.get("TOPBITES_HOME", Path.cwd()))
 DATA = ROOT / "data"
 
 FOOD = re.compile(

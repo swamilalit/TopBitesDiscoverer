@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv venv --python 3.12
+      - run: uv pip install -e ".[serve,app,dev]"
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run pytest -q
+
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t topbites:ci .
+      - name: Smoke test
+        run: |
+          docker run -d --name api -p 8000:8000 topbites:ci
+          for i in $(seq 1 30); do curl -sf localhost:8000/health && break; sleep 2; done
+          curl -sf localhost:8000/health | grep -q ok
+          curl -sf 'localhost:8000/top-rated?k=3' | tee /dev/stderr | grep -q top_bites
+          curl -sf localhost:8000/recommend -H 'content-type: application/json' -d '{"liked": [0, 1, 2], "k": 3}' | grep -q because_you_liked
+      - name: Push to GHCR
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          docker tag topbites:ci ghcr.io/swamilalit/topbitesdiscoverer:latest
+          docker tag topbites:ci ghcr.io/swamilalit/topbitesdiscoverer:${{ github.sha }}
+          docker push --all-tags ghcr.io/swamilalit/topbitesdiscoverer
